@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ff">
+  <link rel="icon" href="data:,">
+  <title>学力冒险岛 · 每天一点点</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233b;
+      --muted: #777b91;
+      --purple: #6656e8;
+      --purple-light: #eeebff;
+      --green: #2a9d77;
+      --green-light: #e7f7f0;
+      --orange: #f2a640;
+      --line: #ececf4;
+      --paper: #fff;
+      font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 0%, #ebeaff 0, transparent 38rem),
+        #f7f8fc;
+    }
+
+    button { font: inherit; }
+    .shell { width: min(1050px, calc(100% - 36px)); margin: 0 auto; padding: 26px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: .01em; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 15px; color: white; background: linear-gradient(145deg, #8477ff, #5947d4); font-size: 22px; box-shadow: 0 7px 16px #6656e833; }
+    .top-note { color: var(--muted); font-size: 13px; }
+
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 25px; }
+    .eyebrow { margin: 0 0 8px; color: var(--purple); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(27px, 5vw, 39px); line-height: 1.2; letter-spacing: -.04em; }
+    .hero-copy { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .score-pill { flex: 0 0 auto; padding: 12px 16px; border: 1px solid #f3e5bf; border-radius: 16px; color: #885d14; background: #fff9e9; font-size: 14px; font-weight: 750; }
+    .score-pill span { margin-right: 5px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .75fr); gap: 19px; align-items: start; }
+    .card { border: 1px solid #eeeff5; border-radius: 22px; background: var(--paper); box-shadow: 0 12px 36px #32345c0a; }
+    .lesson { padding: clamp(20px, 4vw, 29px); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-heading h2 { margin: 0; font-size: 17px; }
+    .tiny-label { color: var(--muted); font-size: 12px; }
+    .subject-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 23px; }
+    .subject-button { display: flex; align-items: center; gap: 11px; padding: 13px; border: 1.5px solid var(--line); border-radius: 16px; color: var(--ink); background: white; text-align: left; cursor: pointer; transition: .18s ease; }
+    .subject-button:hover { transform: translateY(-1px); border-color: #c9c4ff; }
+    .subject-button[aria-pressed="true"] { border-color: var(--purple); background: #f8f7ff; box-shadow: 0 0 0 3px #6656e812; }
+    .subject-icon { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 13px; font-size: 20px; }
+    [data-subject="math"] .subject-icon { background: #eeebff; }
+    [data-subject="english"] .subject-icon { background: #e6f7f0; }
+    .subject-name { display: block; font-size: 14px; font-weight: 800; }
+    .subject-detail { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .week-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: -7px 0 17px; }
+    .day-button { padding: 9px 5px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .day-button:hover { border-color: #c9c4ff; color: var(--purple); }
+    .day-button[aria-pressed="true"] { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
+
+    .quest-box { padding: 20px; border-radius: 18px; background: #fafaff; }
+    .quest-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); font-size: 12px; }
+    .quest-tag { padding: 6px 9px; border-radius: 99px; color: var(--purple); background: var(--purple-light); font-weight: 750; }
+    .quest-title { margin: 0 0 7px; font-size: 18px; line-height: 1.45; }
+    .question-text { margin: 12px 0 17px; font-size: 16px; font-weight: 650; line-height: 1.65; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .answer { min-height: 45px; padding: 10px 13px; border: 1.5px solid #e8e8f0; border-radius: 12px; color: var(--ink); background: white; text-align: left; cursor: pointer; transition: .16s ease; }
+    .answer:hover:not(:disabled) { border-color: #b7b0ff; background: #fbfaff; }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct { border-color: #65bd9b; color: #177853; background: #effaf5; }
+    .answer.incorrect { border-color: #e49a9a; color: #a23c3c; background: #fff5f5; }
+    .feedback { min-height: 0; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+    .feedback:empty { display: none; }
+    .feedback.good { color: #177853; }
+    .feedback.try { color: #8b5a24; }
+    .quest-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
+    .progress-copy { color: var(--muted); font-size: 12px; }
+    .next-button, .restart-button { padding: 10px 15px; border: 0; border-radius: 12px; color: white; background: var(--purple); font-weight: 750; cursor: pointer; }
+    .next-button:disabled { color: #aaaabc; background: #eeeef4; cursor: not-allowed; }
+    .done-state { padding: 18px 4px 5px; text-align: center; }
+    .done-icon { font-size: 38px; }
+    .done-state h3 { margin: 9px 0 6px; font-size: 21px; }
+    .done-state p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .side { display: grid; gap: 16px; }
+    .side-card { padding: 21px; }
+    .side-card h2 { margin: 0; font-size: 16px; }
+    .side-intro { margin: 7px 0 18px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .skill-row { display: flex; justify-content: space-between; gap: 12px; margin: 15px 0 7px; font-size: 13px; font-weight: 700; }
+    .skill-row span:last-child { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .track { height: 8px; overflow: hidden; border-radius: 99px; background: #f0f0f6; }
+    .track-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #8274ff, #5c4bdc); transition: width .3s ease; }
+    .track-fill.english-fill { background: linear-gradient(90deg, #77d2ad, #329b73); }
+    .note-card { padding: 17px 19px; border: 1px solid #e6f0eb; border-radius: 18px; color: #35654f; background: #f1faf5; }
+    .note-card strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .note-card p { margin: 0; font-size: 12px; line-height: 1.65; }
+    .footer-note { margin: 20px 0 0; color: #9a9bad; font-size: 11px; line-height: 1.6; text-align: center; }
+
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 24px, 520px); padding-top: 17px; }
+      .topbar { margin-bottom: 24px; }
+      .top-note { display: none; }
+      .hero { align-items: start; flex-direction: column; gap: 14px; margin-bottom: 19px; }
+      .score-pill { padding: 9px 13px; }
+      .layout { grid-template-columns: 1fr; }
+      .side { grid-template-columns: 1fr; }
+      .lesson { padding: 18px; }
+      .quest-box { padding: 16px; }
+    }
+    @media (max-width: 390px) {
+      .subject-button { gap: 8px; padding: 10px 8px; }
+      .subject-icon { width: 34px; height: 34px; }
+      .answers { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><span>学力冒险岛</span></div>
+      <div class="top-note">五天小任务 · 每天一点点</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">YOUR LITTLE BIG ADVENTURE</p>
+        <h1 id="page-title">今天，解锁一项新技能</h1>
+        <p class="hero-copy">每天一题数学、一题英语，完成一点点就很棒。</p>
+      </div>
+      <div class="score-pill"><span aria-hidden="true">⭐</span><span id="points">0</span> 学习星星</div>
+    </section>
+
+    <main class="layout">
+      <section class="card lesson" aria-labelledby="lesson-heading">
+        <div class="section-heading">
+          <h2 id="lesson-heading">本周学习冒险</h2>
+          <span class="tiny-label">每天约 5 分钟 · 每题都可以慢慢想</span>
+        </div>
+        <div class="subject-switch" role="group" aria-label="选择学习科目">
+          <button class="subject-button" data-subject="math" aria-pressed="true">
+            <span class="subject-icon" aria-hidden="true">🧩</span>
+            <span><span class="subject-name">数学探险</span><span class="subject-detail">浙教版七上 · 第4章</span></span>
+          </button>
+          <button class="subject-button" data-subject="english" aria-pressed="false">
+            <span class="subject-icon" aria-hidden="true">🌍</span>
+            <span><span class="subject-name">英语漫游</span><span class="subject-detail">外研版七上 · Unit 5</span></span>
+          </button>
+        </div>
+
+        <div class="week-days" id="week-days" role="group" aria-label="选择本周学习日"></div>
+        <div class="quest-box" id="quest" aria-live="polite"></div>
+      </section>
+
+      <aside class="side">
+        <section class="card side-card" aria-labelledby="progress-heading">
+          <h2 id="progress-heading">我的技能地图</h2>
+          <p class="side-intro">每完成一道挑战，就离新技能更近一步。</p>
+          <div class="skill-row"><span>🧩 数学探险</span><span id="math-progress-text">已掌握 0 题</span></div>
+          <div class="track" role="progressbar" aria-label="数学学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track-fill" id="math-progress"></div></div>
+          <div class="skill-row"><span>🌍 英语漫游</span><span id="english-progress-text">已掌握 0 题</span></div>
+          <div class="track" role="progressbar" aria-label="英语学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track-fill english-fill" id="english-progress"></div></div>
+        </section>
+        <section class="note-card">
+          <strong>💡 小小提醒</strong>
+          <p>做错不是失败，是发现了下一步要学会的东西。看懂提示，再试一次也很棒。</p>
+        </section>
+      </aside>
+    </main>
+    <p class="footer-note">原创演示题 · 数学按「代数式」设计，英语按 The Power of Plants 主题设计 · 进度保存在当前浏览器</p>
+  </div>
+
+  <script>
+    const lessons = {
+      math: {
+        title: "代数式小侦探",
+        questions: [
+          {
+            tag: "第1天 · 用字母表示数",
+            prompt: "一本练习本 x 元，买 3 本，用代数式表示总价。",
+            answers: ["x + 3", "3 + x", "3x", "x³"],
+            correct: 2,
+            hint: "总价 = 单价 × 数量。",
+            explanation: "3 本，每本 x 元，总价是 3x 元。数字与字母相乘时，通常把数字写在字母前面。"
+          },
+          {
+            tag: "第2天 · 合并同类项",
+            prompt: "化简：4a + 3a = ？",
+            answers: ["7a", "7a²", "a", "12a"],
+            correct: 0,
+            hint: "把相同字母部分看作相同单位，只计算前面的系数。",
+            explanation: "4a + 3a = (4 + 3)a = 7a。"
+          },
+          {
+            tag: "第3天 · 代数式的值",
+            prompt: "当 x = 2 时，3x + 1 的值是多少？",
+            answers: ["5", "6", "7", "8"],
+            correct: 2,
+            hint: "把 x 换成 2，再按运算顺序计算。",
+            explanation: "3 × 2 + 1 = 7。把字母的值代入代数式，就能求出它的值。"
+          },
+          {
+            tag: "第4天 · 合并同类项",
+            prompt: "化简：5m − 2m + 4 = ？",
+            answers: ["3m + 4", "7m + 4", "3m", "7m"],
+            correct: 0,
+            hint: "含 m 的项可以合并，常数 4 单独保留。",
+            explanation: "5m − 2m + 4 = (5 − 2)m + 4 = 3m + 4。"
+          },
+          {
+            tag: "第5天 · 去括号",
+            prompt: "去括号：2(y + 3) = ？",
+            answers: ["2y + 3", "2y + 6", "y + 6", "2y + 5"],
+            correct: 1,
+            hint: "括号里的每一项都要乘以括号外的 2。",
+            explanation: "2(y + 3) = 2 × y + 2 × 3 = 2y + 6。"
+          }
+        ]
+      },
+      english: {
+        title: "The Power of Plants",
+        questions: [
+          {
+            tag: "第1天 · Plant words",
+            prompt: "What is a leaf?",
+            answers: ["A green part of a plant", "A kind of root", "A cup of water", "A small animal"],
+            correct: 0,
+            hint: "许多植物的叶子是绿色的。",
+            explanation: "A leaf is a part of a plant. Leaf 是“叶子”，复数形式是 leaves。"
+          },
+          {
+            tag: "第2天 · What plants need",
+            prompt: "Plants need ___ to grow.",
+            answers: ["water and light", "toys and books", "milk and bread", "shoes and bags"],
+            correct: 0,
+            hint: "想一想植物生长需要哪些自然条件。",
+            explanation: "Plants need water and light to grow. 植物生长需要水和光。"
+          },
+          {
+            tag: "第3天 · Roots and leaves",
+            prompt: "Roots take in ___ from the soil.",
+            answers: ["water", "music", "paper", "sunlight"],
+            correct: 0,
+            hint: "根长在土壤里，能帮助植物吸收什么？",
+            explanation: "Roots take in water from the soil. Roots 是“根”，soil 是“土壤”。"
+          },
+          {
+            tag: "第4天 · From seed to plant",
+            prompt: "A seed can grow into a ___.",
+            answers: ["plant", "river", "cloud", "stone"],
+            correct: 0,
+            hint: "种子发芽后会长成什么？",
+            explanation: "A seed can grow into a plant. Seed 是“种子”，grow into 是“成长为”。"
+          },
+          {
+            tag: "第5天 · Say it in English",
+            prompt: "“植物需要水和阳光。”哪句表达正确？",
+            answers: ["Plants need water and sunlight.", "Plants needs water and sunlight.", "Plant need waters and sunlights.", "Plants are need water."],
+            correct: 0,
+            hint: "Plants 是复数主语，动词用 need。",
+            explanation: "Plants need water and sunlight. 复数主语 Plants 后面用 need，不加 -s。"
+          }
+        ]
+      }
+    };
+
+    const storageKey = "learning-adventure-progress-v2";
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{"points":0,"mastered":{"math":[],"english":[]}}');
+    let activeSubject = "math";
+    let activeDay = 0;
+    let answered = false;
+    let masteredThisQuestion = false;
+
+    function saveProgress() {
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      document.querySelector("#points").textContent = saved.points;
+      for (const subject of ["math", "english"]) {
+        const progress = Math.min(100, Math.round((saved.mastered[subject].length / lessons[subject].questions.length) * 100));
+        const fill = document.querySelector(`#${subject}-progress`);
+        fill.style.width = `${progress}%`;
+        fill.parentElement.setAttribute("aria-valuenow", progress);
+        document.querySelector(`#${subject}-progress-text`).textContent = `已掌握 ${saved.mastered[subject].length} 题`;
+      }
+    }
+
+    function renderDays() {
+      const days = document.querySelector("#week-days");
+      days.innerHTML = Array.from({ length: 5 }, (_, index) =>
+        `<button class="day-button" type="button" data-day="${index}" aria-pressed="${index === activeDay}">第 ${index + 1} 天</button>`
+      ).join("");
+      days.querySelectorAll(".day-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeDay = Number(button.dataset.day);
+          answered = false;
+          masteredThisQuestion = false;
+          renderDays();
+          renderQuestion();
+        });
+      });
+    }
+
+    function renderQuestion() {
+      const lesson = lessons[activeSubject];
+      const question = lesson.questions[activeDay];
+      const quest = document.querySelector("#quest");
+      if (!question) {
+        quest.innerHTML = `
+          <div class="done-state">
+            <div class="done-icon" aria-hidden="true">🎉</div>
+            <h3>本周任务完成！</h3>
+            <p>你完成了五天的学习冒险。休息一下也很好，随时可以回到技能地图复习。</p>
+            <button class="restart-button" type="button">回到第一天</button>
+          </div>`;
+        quest.querySelector(".restart-button").addEventListener("click", () => {
+          activeDay = 0;
+          renderDays();
+          renderQuestion();
+        });
+        return;
+      }
+
+      quest.innerHTML = `
+        <div class="quest-meta"><span class="quest-tag">${question.tag}</span><span>第 ${activeDay + 1} / 5 天</span></div>
+        <h3 class="quest-title">${lesson.title}</h3>
+        <p class="question-text">${question.prompt}</p>
+        <div class="answers" role="group" aria-label="选择一个答案">
+          ${question.answers.map((answer, index) => `<button class="answer" type="button" data-answer="${index}">${answer}</button>`).join("")}
+        </div>
+        <div class="feedback" id="feedback" role="status"></div>
+        <div class="quest-footer">
+          <span class="progress-copy">数学和英语都可以挑战</span>
+          <button class="next-button" type="button" disabled>${activeDay === 4 ? "完成本周" : "下一天"}</button>
+        </div>`;
+
+      quest.querySelectorAll(".answer").forEach((button) => {
+        button.addEventListener("click", () => chooseAnswer(Number(button.dataset.answer)));
+      });
+      quest.querySelector(".next-button").addEventListener("click", () => {
+        if (activeDay === 4) {
+          activeDay = lessons[activeSubject].questions.length;
+        } else {
+          activeDay += 1;
+        }
+        answered = false;
+        masteredThisQuestion = false;
+        renderDays();
+        renderQuestion();
+      });
+    }
+
+    function chooseAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const question = lessons[activeSubject].questions[activeDay];
+      const buttons = [...document.querySelectorAll(".answer")];
+      const feedback = document.querySelector("#feedback");
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.correct) button.classList.add("correct");
+      });
+
+      if (selected === question.correct) {
+        masteredThisQuestion = true;
+        feedback.className = "feedback good";
+        if (saved.mastered[activeSubject].includes(activeDay)) {
+          feedback.textContent = `答对了！${question.explanation} 复习也很棒。`;
+        } else {
+          saved.points += 10;
+          saved.mastered[activeSubject].push(activeDay);
+          feedback.textContent = `答对了！${question.explanation} +10 颗学习星星`;
+          saveProgress();
+        }
+      } else {
+        buttons[selected].classList.add("incorrect");
+        feedback.className = "feedback try";
+        feedback.textContent = `没关系，看看提示：${question.hint} ${question.explanation}`;
+      }
+      document.querySelector(".next-button").disabled = false;
+      document.querySelector(".progress-copy").textContent = masteredThisQuestion ? "新技能已点亮 ✨" : "看懂思路就是进步 ✨";
+    }
+
+    document.querySelectorAll(".subject-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeSubject = button.dataset.subject;
+        answered = false;
+        masteredThisQuestion = false;
+        document.querySelectorAll(".subject-button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        renderQuestion();
+      });
+    });
+
+    updateProgress();
+    renderDays();
+    renderQuestion();
+  </script>
+</body>
+</html>
